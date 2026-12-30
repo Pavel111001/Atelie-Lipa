@@ -90,8 +90,9 @@
     <p>ДЕМО салон: заявката се изпраща през Formspree, но не запазва реален час.</p>
     <form id="booking" action="https://formspree.io/f/mkjbewab" method="POST">
       <input type="hidden" name="_subject" value="Заявка за час от Ателие Липа">
-      <label>Име <input type="text" name="name" autocomplete="name" required></label>
-      <label>Телефон <input type="tel" name="phone" autocomplete="tel" required></label>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+      <label>Име <input type="text" name="name" autocomplete="name" maxlength="60" required></label>
+      <label>Телефон <input type="tel" name="phone" autocomplete="tel" maxlength="25" required></label>
       <label>Услуга
         <select name="service" required>
           <option value="">Избери услуга</option>
@@ -103,7 +104,7 @@
         </select>
       </label>
       <label>Желана дата <input type="date" name="date" required></label>
-      <label class="full">Съобщение (по желание) <textarea name="message" rows="3"></textarea></label>
+      <label class="full">Съобщение (по желание) <textarea name="message" rows="3" maxlength="1000"></textarea></label>
       <label class="check full"><input type="checkbox" name="consent" value="да" required> <span>Съгласен/съгласна съм с <a href="privacy.html">Политиката за поверителност</a></span></label>
       <button class="btn full" type="submit">Изпрати заявка</button>
     </form>
@@ -149,9 +150,50 @@
 <script>
 const form = document.getElementById('booking');
 const statusText = document.getElementById('status');
+const loadedAt = performance.now();
+const MIN_MS = 3000;
+const SUCCESS = '✅ Успешно изпратихте заявката! (ДЕМО: не е запазен реален час.)';
+
+const now = new Date();
+const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+form.elements.namedItem('date').min = today;
+
+// Маха контролни и невидими знаци. Новите редове остават.
+const clean = (value) => value
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u202A-\u202E\u2066-\u2069]/g, '')
+  .trim();
+
+function validate(data) {
+  if (!/^\p{L}[\p{L}\p{M} .'’-]{1,59}$/u.test(data.get('name'))) return 'Моля, въведете име само с букви (поне 2).';
+  const phone = data.get('phone');
+  const digits = phone.replace(/\D/g, '').length;
+  if (!/^\+?[\d ()\/.-]+$/.test(phone) || digits < 7 || digits > 15) return 'Моля, въведете валиден телефонен номер.';
+  if (data.get('date') < today) return 'Моля, изберете днешна или бъдеща дата.';
+  return '';
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+
+  // Капан за ботове: фалшив успех, нищо не се изпраща.
+  if (form.elements.namedItem('_gotcha').value) {
+    form.reset();
+    statusText.textContent = SUCCESS;
+    return;
+  }
+  if (performance.now() - loadedAt < MIN_MS) {
+    statusText.textContent = 'Изчакайте няколко секунди и натиснете бутона отново.';
+    return;
+  }
+
+  const data = new FormData(form);
+  for (const key of ['name', 'phone', 'message']) data.set(key, clean(data.get(key)));
+  const error = validate(data);
+  if (error) {
+    statusText.textContent = error;
+    return;
+  }
+
   const button = form.querySelector('button');
   button.disabled = true;
   statusText.textContent = 'Изпращане...';
@@ -159,12 +201,12 @@ form.addEventListener('submit', async (e) => {
   try {
     const response = await fetch(form.action, {
       method: 'POST',
-      body: new FormData(form),
+      body: data,
       headers: { Accept: 'application/json' }
     });
     if (!response.ok) throw new Error();
     form.reset();
-    statusText.textContent = '✅ Успешно изпратихте заявката! (ДЕМО: не е запазен реален час.)';
+    statusText.textContent = SUCCESS;
   } catch {
     statusText.textContent = '❌ Заявката не беше изпратена. Моля, опитайте отново.';
   } finally {
@@ -173,4 +215,5 @@ form.addEventListener('submit', async (e) => {
 });
 </script>
 </body>
+</html>
 </html>
