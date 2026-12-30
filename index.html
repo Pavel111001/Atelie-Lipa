@@ -105,6 +105,7 @@
       <label class="full">Съобщение (по желание) <textarea name="message" rows="3"></textarea></label>
       <label class="check full"><input type="checkbox" name="consent" value="да" required> <span>Съгласен/съгласна съм с <a href="privacy.html">Политиката за поверителност</a></span></label>
       <button class="btn full" type="submit">Изпрати заявка</button>
+      <p id="status" class="full" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -143,5 +144,56 @@
   <a class="btn alt" href="tel:+359000000000">Обади се</a>
   <a class="btn" href="#zapis">Запази час</a>
 </nav>
+
+<script>
+(() => {
+  const form = document.getElementById('booking');
+  const status = document.getElementById('status');
+  if (!form || !status) return;
+
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const originalText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Изпращане...';
+    }
+    status.textContent = 'Изпращане на заявката...';
+
+    try {
+      const response = await fetch(form.action, {
+        method: form.method || 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' }
+      });
+
+      if (response.ok) {
+        status.textContent = 'Заявката е изпратена успешно. Ще се свържем с вас за потвърждение на часа.';
+        form.reset();
+      } else {
+        let msg = 'Неуспешно изпращане. Опитайте отново или се обадете.';
+        try {
+          const data = await response.json();
+          if (data && Array.isArray(data.errors) && data.errors.length) {
+            msg = data.errors.map((err) => err.message).join(' ');
+          }
+        } catch (_) {}
+        status.textContent = msg;
+      }
+    } catch (_) {
+      status.textContent = 'Няма връзка със сървъра. Проверете интернета си и опитайте пак.';
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText || 'Изпрати заявка';
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>
