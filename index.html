@@ -80,4 +80,68 @@
   <details><summary>Трябва ли да запазя час?</summary><p>Да, така няма да чакаш. Обади се или изпрати заявка.</p></details>
   <details><summary>Колко време отнема балеажът?</summary><p>Обикновено 3–4 часа според дължината и гъстотата (ДЕМО).</p></details>
   <details><summary>Мога ли да отменя час?</summary><p>Да, молим да ни се обадиш поне 24 часа по-рано (ДЕМО).</p></details>
-  <details><summary>Крайни ли са цените?</summary><p>Цените „от“ зависят от дължината на косата. Уточняваме ги
+  <details><summary>Крайни ли са цените?</summary><p>Цените „от“ зависят от дължината на косата. Уточняваме ги предварително.</p></details>
+</section>
+
+<section id="zapis" class="band">
+  <div class="wrap">
+    <h2>Запази час</h2>
+    <p>ДЕМО салон: заявката се изпраща през Formspree, но не запазва реален час.</p>
+    <form id="booking" action="https://formspree.io/f/mkjbewab" method="POST">
+      <input type="hidden" name="_subject" value="Заявка за час от Ателие Липа">
+      <label>Име <input type="text" name="name" autocomplete="name" required></label>
+      <label>Телефон <input type="tel" name="phone" autocomplete="tel" required></label>
+      <label>Услуга
+        <select name="service" required>
+          <option value="">Избери услуга</option>
+          <option>Подстригване</option>
+          <option>Боядисване</option>
+          <option>Балеаж</option>
+          <option>Терапия</option>
+          <option>Официална прическа</option>
+        </select>
+      </label>
+      <label>Желана дата <input type="date" name="date" required></label>
+      <label class="full">Съобщение (по желание) <textarea name="message" rows="3"></textarea></label>
+      <label class="check full"><input type="checkbox" name="consent" value="да" required> <span>Съгласен/съгласна съм с <a href="privacy.html">Политиката за поверителност</a></span></label>
+      <button class="btn full" type="submit">Изпрати заявка</button>
+    </form>
+  </div>
+</section>
+
+<section id="kontakti" class="wrap contacts">
+  <div>
+    <h2>Контакти</h2>
+    <address>
+      ДЕМО адрес: ул. „Примерна“ 1, 7000 Русе<br>
+      ДЕМО телефон: <a href="tel:+359000000000">+359 00 000 0000</a><br>
+      ДЕМО имейл: <a href="mailto:demo@example.com">demo@example.com</a>
+    </address>
+    <p class="social">
+      <a href="https://example.com/facebook" target="_blank" rel="noopener noreferrer">Facebook (ДЕМО)</a>
+      <a href="https://example.com/instagram" target="_blank" rel="noopener noreferrer">Instagram (ДЕМО)</a>
+    </p>
+  </div>
+  <div>
+    <h2>Работно време</h2>
+    <p class="note">ДЕМО</p>
+    <ul class="prices">
+      <li><span>Понеделник до петък</span><b>9:00–19:00</b></li>
+      <li><span>Събота</span><b>9:00–15:00</b></li>
+      <li><span>Неделя</span><b>почивен ден</b></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Ателие Липа (ДЕМО), ул. „Примерна“ 1, Русе. Пон–пет 9:00–19:00, събота 9:00–15:00.</p>
+  <p>ЕИК: 000000000 (ДЕМО). <a href="privacy.html">Политика за поверителност</a></p>
+</footer>
+
+<nav class="bar" aria-label="Бързи действия">
+  <a class="btn alt" href="tel:+359000000000">Обади се</a>
+  <a class="btn" href="#zapis">Запази час</a>
+</nav>
+</body>
+</html>
