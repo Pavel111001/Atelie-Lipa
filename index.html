@@ -15,7 +15,6 @@
 <meta property="og:url" content="https://example.com/">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HairSalon", "name": "Ателие Липа (ДЕМО)", "url": "https://example.com/", "telephone": "+359000000000", "email": "demo@example.com", "address": {"@type": "PostalAddress", "streetAddress": "ул. „Примерна“ 1 (ДЕМО)", "addressLocality": "Русе", "postalCode": "7000", "addressCountry": "BG"}, "openingHours": ["Mo-Fr 09:00-19:00", "Sa 09:00-15:00"]}</script>
-<script src="js/main.js" defer></script>
 </head>
 <body>
 <p class="demo">ДЕМО сайт: салонът, контактите и цените са измислени.</p>
@@ -87,13 +86,13 @@
 <section id="zapis" class="band">
   <div class="wrap">
     <h2>Запази час</h2>
-    <p>ДЕМО форма: нищо не се изпраща и не се записва.</p>
-    <!-- Полетата нарочно нямат name, за да не отиват лични данни никъде. -->
-    <form id="booking" method="get">
-      <label>Име <input type="text" autocomplete="name" required></label>
-      <label>Телефон <input type="tel" autocomplete="tel" required></label>
+    <p>ДЕМО салон: заявката се изпраща през Formspree, но не запазва реален час.</p>
+    <form id="booking" action="https://formspree.io/f/ТВОЯТ_КОД" method="POST">
+      <input type="hidden" name="_subject" value="Заявка за час от Ателие Липа">
+      <label>Име <input type="text" name="name" autocomplete="name" required></label>
+      <label>Телефон <input type="tel" name="phone" autocomplete="tel" required></label>
       <label>Услуга
-        <select required>
+        <select name="service" required>
           <option value="">Избери услуга</option>
           <option>Подстригване</option>
           <option>Боядисване</option>
@@ -102,12 +101,11 @@
           <option>Официална прическа</option>
         </select>
       </label>
-      <label>Желана дата <input type="date" required></label>
-      <label class="full">Съобщение (по желание) <textarea rows="3"></textarea></label>
-      <label class="check full"><input type="checkbox" required> <span>Съгласен/съгласна съм с <a href="privacy.html">Политиката за поверителност</a></span></label>
-      <button class="btn full" type="submit">Изпрати заявка (ДЕМО)</button>
+      <label>Желана дата <input type="date" name="date" required></label>
+      <label class="full">Съобщение (по желание) <textarea name="message" rows="3"></textarea></label>
+      <label class="check full"><input type="checkbox" name="consent" value="да" required> <span>Съгласен/съгласна съм с <a href="privacy.html">Политиката за поверителност</a></span></label>
+      <button class="btn full" type="submit">Изпрати заявка</button>
     </form>
-    <p id="status" role="status"></p>
   </div>
 </section>
 
