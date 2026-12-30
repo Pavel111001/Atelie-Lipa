@@ -6,15 +6,16 @@
 <meta name="robots" content="noindex">
 <title>Ателие Липа, фризьорски салон в Русе (ДЕМО)</title>
 <meta name="description" content="Демонстрационен сайт на фризьорски салон в Русе.">
-<link rel="canonical" href="https://example.com/">
+<link rel="canonical" href="https://atelie-lipa.vercel.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="Ателие Липа (ДЕМО)">
 <meta property="og:description" content="Демонстрационен сайт на фризьорски салон в Русе: услуги, цени и заявка за час.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="bg_BG">
-<meta property="og:image" content="https://example.com/images/ourshop1.jpg">
-<meta property="og:url" content="https://example.com/">
+<meta property="og:image" content="https://atelie-lipa.vercel.app/images/ourshop1.jpg">
+<meta property="og:url" content="https://atelie-lipa.vercel.app/">
 <link rel="stylesheet" href="styles.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HairSalon", "name": "Ателие Липа (ДЕМО)", "url": "https://example.com/", "telephone": "+359000000000", "email": "demo@example.com", "address": {"@type": "PostalAddress", "streetAddress": "ул. „Примерна“ 1 (ДЕМО)", "addressLocality": "Русе", "postalCode": "7000", "addressCountry": "BG"}, "openingHours": ["Mo-Fr 09:00-19:00", "Sa 09:00-15:00"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HairSalon", "name": "Ателие Липа (ДЕМО)", "url": "https://atelie-lipa.vercel.app/", "telephone": "+359000000000", "email": "demo@example.com", "address": {"@type": "PostalAddress", "streetAddress": "ул. „Примерна“ 1 (ДЕМО)", "addressLocality": "Русе", "postalCode": "7000", "addressCountry": "BG"}, "openingHours": ["Mo-Fr 09:00-19:00", "Sa 09:00-15:00"]}</script>
 </head>
 <body>
 <p class="demo">ДЕМО сайт: салонът, контактите и цените са измислени.</p>
@@ -105,8 +106,8 @@
       <label class="full">Съобщение (по желание) <textarea name="message" rows="3"></textarea></label>
       <label class="check full"><input type="checkbox" name="consent" value="да" required> <span>Съгласен/съгласна съм с <a href="privacy.html">Политиката за поверителност</a></span></label>
       <button class="btn full" type="submit">Изпрати заявка</button>
-      <p id="status" class="full" role="status" aria-live="polite"></p>
     </form>
+    <p id="status" role="status"></p>
   </div>
 </section>
 
@@ -146,54 +147,30 @@
 </nav>
 
 <script>
-(() => {
-  const form = document.getElementById('booking');
-  const status = document.getElementById('status');
-  if (!form || !status) return;
+const form = document.getElementById('booking');
+const statusText = document.getElementById('status');
 
-  const submitBtn = form.querySelector('button[type="submit"]');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const button = form.querySelector('button');
+  button.disabled = true;
+  statusText.textContent = 'Изпращане...';
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!form.reportValidity()) return;
-
-    const originalText = submitBtn ? submitBtn.textContent : '';
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Изпращане...';
-    }
-    status.textContent = 'Изпращане на заявката...';
-
-    try {
-      const response = await fetch(form.action, {
-        method: form.method || 'POST',
-        body: new FormData(form),
-        headers: { Accept: 'application/json' }
-      });
-
-      if (response.ok) {
-        status.textContent = 'Заявката е изпратена успешно. Ще се свържем с вас за потвърждение на часа.';
-        form.reset();
-      } else {
-        let msg = 'Неуспешно изпращане. Опитайте отново или се обадете.';
-        try {
-          const data = await response.json();
-          if (data && Array.isArray(data.errors) && data.errors.length) {
-            msg = data.errors.map((err) => err.message).join(' ');
-          }
-        } catch (_) {}
-        status.textContent = msg;
-      }
-    } catch (_) {
-      status.textContent = 'Няма връзка със сървъра. Проверете интернета си и опитайте пак.';
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText || 'Изпрати заявка';
-      }
-    }
-  });
-})();
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { Accept: 'application/json' }
+    });
+    if (!response.ok) throw new Error();
+    form.reset();
+    statusText.textContent = '✅ Успешно изпратихте заявката! (ДЕМО: не е запазен реален час.)';
+  } catch {
+    statusText.textContent = '❌ Заявката не беше изпратена. Моля, опитайте отново.';
+  } finally {
+    button.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
